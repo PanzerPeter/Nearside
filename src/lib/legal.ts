@@ -17,7 +17,7 @@ export interface LegalSection {
   body: ReactNode;
 }
 
-export const LAST_UPDATED = 'October 8, 2026';
+export const LAST_UPDATED = 'November 29, 2026';
 
 /**
  * The address a data request actually reaches.

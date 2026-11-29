@@ -47,6 +47,7 @@ describe('processors', () => {
     'Firebase Cloud Messaging',
     'Cloudflare',
     'RevenueCat',
+    'Resend',
   ]) {
     it(`names ${company}`, () => {
       expect(source).toContain(company);

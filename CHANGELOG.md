@@ -14,6 +14,14 @@ one of them drifts.
 
 ## [Unreleased]
 
+### Changed
+
+- The privacy policy now matches what the app does. It said the server could
+  read names, pictures, bios, group names and reaction emoji, which have been
+  encrypted since 1.21.0. It also names the data controller, lists Resend among
+  the companies outside the EU, says how long emails are kept, and no longer
+  mentions a crash reporting service. The terms name who they are with.
+
 ## [1.23.1] — 2026-10-11
 
 ### Security

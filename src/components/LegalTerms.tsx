@@ -11,7 +11,7 @@ import { CONTACT_EMAIL, type LegalSection } from '../lib/legal';
 export const termsLead = (
   <p>
     Nearside is an end-to-end encrypted messenger. These terms are the agreement between you and
-    the developer of Nearside. Creating an account means you accept them. If you do not, do not use
+    Péter Szalay, the developer of Nearside. Creating an account means you accept them. If you do not, do not use
     the app.
   </p>
 );

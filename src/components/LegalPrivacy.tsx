@@ -23,7 +23,9 @@ export const privacyLead = (
       knows&rdquo; that queries the live database as you and shows the same information as counted
       rows rather than as a description.
     </p>
-    <p>The developer of Nearside is the data controller. Contact: {CONTACT_EMAIL}</p>
+    <p>
+      The data controller is Péter Szalay, the developer of Nearside. Contact: {CONTACT_EMAIL}
+    </p>
   </>
 );
 
@@ -48,9 +50,11 @@ export const privacySections: LegalSection[] = [
       <p>
         Message bodies, captions, vault notes, room messages, and every photo, video, and voice
         recording are encrypted on your device before upload. So are your stickers and their names,
-        the background you pick for a conversation, and the private nicknames you give contacts. The
-        server stores a ciphertext and a nonce. Attachments are uploaded as opaque bytes with their file key sealed to the recipient,
-        so neither the database nor the storage bucket can reveal them, and neither can a legal order
+        the background you pick for a conversation, and the private nicknames you give contacts. So
+        are your display name, your profile picture, the short text you write about yourself, group
+        names, and the emoji you react with. The server stores a ciphertext and a nonce.
+        Attachments are uploaded as opaque bytes with their file key sealed to the recipient, so
+        neither the database nor the storage bucket can reveal them, and neither can a legal order
         served on the hosting provider.
       </p>
     ),
@@ -62,17 +66,21 @@ export const privacySections: LegalSection[] = [
       <>
         <p>
           Encryption hides content, not the fact of a conversation. In plain text the server holds
-          your email address and password hash, your display name, your avatar, the short text you
-          write about yourself on your profile, your public keys, and when you were last seen. It holds who you are connected to and when you connected. For
-          every message it holds the sender, the recipient, the timestamp, whether it was edited,
-          deleted, or forwarded, and for attachments the file size and the length of a voice note.
+          your email address and password hash, your public keys, and when you were last seen,
+          which is not recorded while Online status is off. It holds who you are connected to and
+          when you connected, who you have blocked, and which groups you are in. For every message
+          it holds the sender, the recipient, the timestamp, whether it was edited, deleted, or
+          forwarded, and for attachments the kind, the file size, and the length of a voice note.
         </p>
         <p>
-          Three more things are stored as ordinary text and people are often surprised by them.
-          Emoji reactions are not encrypted, in conversations and in groups alike. Delivery and read
-          timestamps are not encrypted, and in a group that includes who has read it. Room titles are
-          readable, because the server has to list your groups, so treat a group name like the
-          outside of an envelope.
+          It also sees who reacted to which message and when, though not with what. Delivery and
+          read timestamps are not encrypted, and in a group that includes who has read it.
+        </p>
+        <p>
+          Names, profile pictures, bios, group names, and reaction emoji saved by an older version
+          of the app, before they were encrypted, stay readable until an updated app encrypts them:
+          your own phone for your profile, any member&rsquo;s phone for a group name. Reactions from
+          that time are not converted.
         </p>
         <p>
           Read receipts, the typing indicator and your online status can each be switched off in
@@ -83,9 +91,10 @@ export const privacySections: LegalSection[] = [
           in both directions: turn one off and you stop seeing that signal from other people too.
         </p>
         <p>
-          Your avatar is stored in a public bucket and served from a URL that needs no sign-in.
-          Anyone who has that URL can view the image. Nothing links the URL to your email or your
-          messages, but do not use an avatar you would not want seen outside the app.
+          Your profile picture is encrypted before upload. The storage bucket it sits in is public,
+          so anyone who has the file&rsquo;s URL can download the encrypted bytes, but cannot open
+          them without your profile key. Only the people you are connected to, and someone you send
+          a contact request to, are given that key.
         </p>
       </>
     ),
@@ -116,8 +125,9 @@ export const privacySections: LegalSection[] = [
           that a relayed call happened and how much data it moved.
         </p>
         <p>
-          Ringing a phone that is asleep uses a push notification, described below. It carries the
-          caller&rsquo;s name so you know who is calling, and nothing else about the call.
+          Ringing a phone that is asleep uses a push notification, described below. It carries no
+          name, only the caller&rsquo;s account identifier, so your phone can show the name it
+          already holds, and whether the call is voice or video.
         </p>
       </>
     ),
@@ -129,9 +139,9 @@ export const privacySections: LegalSection[] = [
       <p>
         Running the service you asked for is the performance of our contract with you, and that
         covers your account, your messages, your calls, and your connections. Keeping the service
-        secure and preventing abuse, including the rate limits and the crash reporting below, rests
-        on our legitimate interest in a working product. Notifications, calls, and payments happen
-        only when you turn them on or use them.
+        secure and preventing abuse, including the rate limits and the handling of reports below,
+        rests on our legitimate interest in a safe and working product. Notifications, calls, and
+        payments happen only when you turn them on or use them.
       </p>
     ),
   },
@@ -196,10 +206,10 @@ export const privacySections: LegalSection[] = [
           scanning service from Google or anyone else is involved.
         </p>
         <p>
-          OneSignal, Google, Cloudflare, and RevenueCat are based in the United States, so using
-          notifications, relayed calls, crash reporting, or payments involves a transfer outside the
-          EU under those providers&rsquo; standard contractual clauses. Messaging itself does not
-          leave the EU.
+          OneSignal, Google, Cloudflare, Resend, and RevenueCat are based in the United States, so
+          using notifications, relayed calls, reports about another person, or payments involves a
+          transfer outside the EU under those providers&rsquo; standard contractual clauses.
+          Messaging itself does not leave the EU.
         </p>
       </>
     ),
@@ -229,6 +239,11 @@ export const privacySections: LegalSection[] = [
           stamps an expiry on each new message in it and a scheduled job deletes them once it passes,
           for both people, read or not. The timer is set by either of you and applies to messages
           sent after it was turned on.
+        </p>
+        <p>
+          Emails you send us, including crash reports and the reports about another person that
+          reach us by email, are kept for as long as they are needed to deal with the matter and any
+          legal claim arising from it. Write to {CONTACT_EMAIL} to ask for yours to be deleted.
         </p>
       </>
     ),
