@@ -14,6 +14,21 @@ one of them drifts.
 
 ## [Unreleased]
 
+## [1.23.2] — 2026-12-08
+
+### Security
+
+- **Photos and videos you keep on this phone are now encrypted.** A pinned or
+  automatically kept file was the one decrypted thing the app wrote to storage
+  outside the encrypted local copy of your messages. Each one is now sealed
+  under its own key, held inside that encrypted copy. Files kept by an earlier
+  version are converted the first time the app opens after the update, with
+  nothing to download again.
+- **A rotated PNG or WebP no longer carries its location.** A picture sent as it
+  is, such as an animation or one sent in full quality, kept all of its hidden
+  camera data, location included, whenever it was saved sideways. Only the
+  rotation is kept now, as it already was for JPEG photos.
+
 ### Changed
 
 - The privacy policy now matches what the app does. It said the server could

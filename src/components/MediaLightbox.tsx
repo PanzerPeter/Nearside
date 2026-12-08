@@ -196,7 +196,7 @@ export function MediaLightbox({
     }
   }
 
-  /** Pinning is free and always will be: the plaintext goes into this app's
+  /** Pinning is free and always will be: a sealed copy goes into this app's
    *  own sandbox, and the server copy then prunes on the ordinary schedule.
    *  Nothing about this is sold. */
   async function togglePin() {

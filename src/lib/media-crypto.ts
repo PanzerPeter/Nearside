@@ -37,9 +37,7 @@ export async function sealFile(bytes: Uint8Array): Promise<{ blob: Blob; key: Ui
  * `crypto_secretbox` cannot survive, and it is why this takes only the key.
  */
 export async function sealFileWith(bytes: Uint8Array, key: Uint8Array): Promise<Blob> {
-  await sodium.ready;
-  const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
-  const sealed = sodium.crypto_secretbox_easy(bytes, nonce, key);
+  const [nonce, sealed] = await sealParts(bytes, key);
 
   // Two parts rather than one concatenated array. A Blob keeps a reference to
   // each part instead of flattening them, so the alternative — allocating
@@ -68,4 +66,28 @@ export async function openFile(bytes: Uint8Array, key: Uint8Array): Promise<Uint
   // what it is given into its own heap either way, so the intermediate is pure
   // overhead.
   return sodium.crypto_secretbox_open_easy(bytes.subarray(n), bytes.subarray(0, n), key);
+}
+
+async function sealParts(bytes: Uint8Array, key: Uint8Array): Promise<[Uint8Array, Uint8Array]> {
+  await sodium.ready;
+  const nonce = sodium.randombytes_buf(sodium.crypto_secretbox_NONCEBYTES);
+  return [nonce, sodium.crypto_secretbox_easy(bytes, nonce, key)];
+}
+
+/**
+ * Seal under a fresh key and hand back the nonce and the ciphertext as two
+ * arrays rather than a Blob.
+ *
+ * For `lib/pins.ts`, whose file goes over Capacitor's bridge as base64 and so
+ * has to be text anyway: reading a Blob back into one array would be the extra
+ * whole-file copy `sealFileWith` exists to avoid. `openFile` takes the two
+ * concatenated, exactly as it takes an uploaded object.
+ */
+export async function sealFileParts(
+  bytes: Uint8Array
+): Promise<{ nonce: Uint8Array; sealed: Uint8Array; key: Uint8Array }> {
+  await sodium.ready;
+  const key = sodium.crypto_secretbox_keygen();
+  const [nonce, sealed] = await sealParts(bytes, key);
+  return { nonce, sealed, key };
 }

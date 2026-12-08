@@ -340,35 +340,39 @@ export function imageOrientation(bytes: Uint8Array, type: string): number {
  *   length rewritten to match. A WebP this app encoded has neither; one that
  *   arrived as an animation and is being sent untouched may.
  *
- * A PNG or WebP that declares an orientation other than upright is returned as
- * it is. ponytail: rotated PNG/WebP keep their EXIF; they would need the same
- * Orientation-only rebuild as JPEG (plus a CRC for PNG), add it if one turns up.
+ * A PNG or WebP that declares an orientation other than upright gets the same
+ * treatment as a JPEG: its EXIF is swapped for one holding Orientation alone.
+ * Returning it untouched, as this once did, sent the camera's whole block (GPS
+ * included) with any rotated picture that was not a JPEG.
  */
 export function stripImageMetadata(bytes: Uint8Array, type: string): Uint8Array {
   const mime = type.toLowerCase();
   const orientation = imageOrientation(bytes, mime);
 
   if (mime === 'image/jpeg') return stripJpeg(bytes, orientation);
-  if (orientation !== UPRIGHT) return bytes;
-  if (mime === 'image/png' && isPng(bytes)) return stripPng(bytes);
-  if (mime === 'image/webp' && isWebp(bytes)) return stripWebp(bytes);
+  if (mime === 'image/png' && isPng(bytes)) return stripPng(bytes, orientation);
+  if (mime === 'image/webp' && isWebp(bytes)) return stripWebp(bytes, orientation);
   return bytes;
 }
 
 /**
- * An APP1 segment holding EXIF with the Orientation tag and nothing else:
- * "Exif\0\0", a little-endian TIFF header, one IFD with one SHORT entry, and no
- * next IFD. What a rotated JPEG keeps in place of the camera's block.
+ * EXIF with the Orientation tag and nothing else: a little-endian TIFF header,
+ * one IFD with one SHORT entry, and no next IFD. What a rotated picture keeps
+ * in place of the camera's block. PNG's eXIf and WebP's EXIF hold it bare; a
+ * JPEG wraps it in an APP1 segment (`orientationApp1`).
  */
-function orientationApp1(orientation: number): Uint8Array {
-  const body = [
-    0x45, 0x78, 0x69, 0x66, 0x00, 0x00, // Exif\0\0
+function orientationTiff(orientation: number): number[] {
+  return [
     0x49, 0x49, 0x2a, 0x00, 0x08, 0x00, 0x00, 0x00, // II*, IFD0 at 8
     0x01, 0x00, // one entry
     0x12, 0x01, 0x03, 0x00, 0x01, 0x00, 0x00, 0x00, // Orientation, SHORT, count 1
     orientation, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00, // no next IFD
   ];
+}
+
+function orientationApp1(orientation: number): Uint8Array {
+  const body = [0x45, 0x78, 0x69, 0x66, 0x00, 0x00, ...orientationTiff(orientation)]; // Exif\0\0
   const length = body.length + 2;
   return Uint8Array.from([0xff, 0xe1, length >> 8, length & 0xff, ...body]);
 }
@@ -464,64 +468,96 @@ function stripJpeg(bytes: Uint8Array, orientation: number): Uint8Array {
 
 const PNG_STRIPPED = new Set(['eXIf', 'tEXt', 'zTXt', 'iTXt']);
 
-function stripPng(bytes: Uint8Array): Uint8Array {
-  const keep: Chunk[] = [];
+/** CRC-32 (ISO 3309, as PNG uses it) over a chunk's type and data. Only ever
+ *  run on the few dozen bytes of a rebuilt eXIf, so no lookup table. */
+function crc32(bytes: Uint8Array): number {
+  let crc = 0xffffffff;
+  for (const byte of bytes) {
+    crc ^= byte;
+    for (let k = 0; k < 8; k += 1) crc = crc & 1 ? (crc >>> 1) ^ 0xedb88320 : crc >>> 1;
+  }
+  return (crc ^ 0xffffffff) >>> 0;
+}
+
+function pngExifChunk(orientation: number): Uint8Array {
+  const tiff = orientationTiff(orientation);
+  const out = new Uint8Array(12 + tiff.length);
+  out.set([0, 0, 0, tiff.length, 0x65, 0x58, 0x49, 0x66], 0); // length, "eXIf"
+  out.set(tiff, 8);
+  const crc = crc32(out.subarray(4, 8 + tiff.length));
+  out.set([crc >>> 24, (crc >>> 16) & 0xff, (crc >>> 8) & 0xff, crc & 0xff], 8 + tiff.length);
+  return out;
+}
+
+function concat(parts: readonly Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
+  let at = 0;
+  for (const part of parts) {
+    out.set(part, at);
+    at += part.length;
+  }
+  return out;
+}
+
+function stripPng(bytes: Uint8Array, orientation: number): Uint8Array {
+  const keep: Uint8Array[] = [bytes.subarray(0, 8)];
   let sawEnd = false;
-  let dropped = 0;
+  let changed = false;
+  let rotated = orientation !== UPRIGHT;
 
   for (const chunk of pngChunks(bytes)) {
     if (PNG_STRIPPED.has(chunk.type)) {
-      dropped += chunk.end - chunk.start;
+      changed = true;
+      // Where the camera's block was, so it still precedes IDAT as the spec
+      // requires of eXIf.
+      if (rotated && chunk.type === 'eXIf') {
+        keep.push(pngExifChunk(orientation));
+        rotated = false;
+      }
       continue;
     }
-    keep.push(chunk);
+    keep.push(bytes.subarray(chunk.start, chunk.end));
     if (chunk.type === 'IEND') sawEnd = true;
   }
-  if (!sawEnd || !dropped) return bytes;
-
-  const out = new Uint8Array(bytes.length - dropped);
-  out.set(bytes.subarray(0, 8), 0);
-  let at = 8;
-  for (const chunk of keep) {
-    out.set(bytes.subarray(chunk.start, chunk.end), at);
-    at += chunk.end - chunk.start;
-  }
-  return out.subarray(0, at);
+  return sawEnd && changed ? concat(keep) : bytes;
 }
 
 const WEBP_STRIPPED = new Set(['EXIF', 'XMP ']);
 
-function stripWebp(bytes: Uint8Array): Uint8Array {
-  const keep: Chunk[] = [];
-  let dropped = 0;
+function stripWebp(bytes: Uint8Array, orientation: number): Uint8Array {
+  const keep: Uint8Array[] = [bytes.subarray(0, 12)];
+  let changed = false;
   let read = 12;
+  let rotated = orientation !== UPRIGHT;
 
   for (const chunk of riffChunks(bytes)) {
     read = chunk.end;
     if (WEBP_STRIPPED.has(chunk.type)) {
-      dropped += chunk.end - chunk.start;
+      changed = true;
+      if (rotated && chunk.type === 'EXIF') {
+        // 26 bytes of TIFF: even, so no RIFF pad byte follows.
+        const tiff = orientationTiff(orientation);
+        const header = Uint8Array.from([0x45, 0x58, 0x49, 0x46, 0, 0, 0, 0]); // "EXIF"
+        writeU32le(header, 4, tiff.length);
+        keep.push(header, Uint8Array.from(tiff));
+        rotated = false;
+      }
       continue;
     }
-    keep.push(chunk);
+    keep.push(bytes.subarray(chunk.start, chunk.end));
   }
   // The walk stopping short of the end means a chunk header did not read.
   // Rebuilding from what was understood would silently truncate the file.
-  if (!dropped || read !== bytes.length) return bytes;
+  if (!changed || read !== bytes.length) return bytes;
 
-  const out = new Uint8Array(bytes.length - dropped);
-  out.set(bytes.subarray(0, 12), 0);
-  let at = 12;
-  for (const chunk of keep) {
-    out.set(bytes.subarray(chunk.start, chunk.end), at);
-    at += chunk.end - chunk.start;
-  }
-  const trimmed = out.subarray(0, at);
-
+  const trimmed = concat(keep);
   // The RIFF length counts everything after itself, and the VP8X flags still
   // advertise chunks that are no longer there. A decoder that trusts either
-  // reads past the end of the file.
-  writeU32le(trimmed, 4, at - 8);
+  // reads past the end of the file. The EXIF bit stays only when the
+  // Orientation-only block took the camera's place.
+  writeU32le(trimmed, 4, trimmed.length - 8);
+  const keptExif = orientation !== UPRIGHT && !rotated;
   const flags = vp8xFlags(trimmed);
-  if (flags !== null) trimmed[20] = flags & ~VP8X_EXIF & ~VP8X_XMP;
+  if (flags !== null) trimmed[20] = flags & ~VP8X_XMP & (keptExif ? 0xff : ~VP8X_EXIF);
   return trimmed;
 }

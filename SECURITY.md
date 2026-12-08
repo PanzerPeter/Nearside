@@ -52,8 +52,9 @@ transparency screen and in [README.md](README.md#where-the-protection-stops):
 - **A compromised device.** The seed lives in the Android Keystore or the iOS
   Keychain, but a rooted or jailbroken phone can reach what runs on it. The
   local mirror of decrypted messages is a SQLCipher file whose passphrase is in
-  the same Keystore/Keychain (`ensureSecret` in `src/lib/localdb.ts`); pinned
-  and cached media files beside it are not encrypted.
+  the same Keystore/Keychain (`ensureSecret` in `src/lib/localdb.ts`). Pinned
+  media files beside it are sealed under per-file keys held in that store
+  (`src/lib/pins.ts`); the in-session media cache is memory only.
 - **A recipient keeping a copy.** Screenshots, a camera pointed at a screen, and
   messages held by someone removed from a room afterwards. Disappearing messages
   are a convenience, not an enforcement.

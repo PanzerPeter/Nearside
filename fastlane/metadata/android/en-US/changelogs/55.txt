@@ -1,0 +1,1 @@
+Photos and videos you keep on this phone are now encrypted, including ones kept by earlier versions. A rotated PNG or WebP sent as it is no longer carries its location; only the rotation is kept.

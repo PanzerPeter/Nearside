@@ -1,3 +1,4 @@
+import { crc32 } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { imageOrientation, isAnimatedImage, stripImageMetadata } from './image-bytes';
 
@@ -83,6 +84,13 @@ function webp(chunks: number[][]): Uint8Array {
     ...chars('WEBP'),
     ...body,
   ]);
+}
+
+function indexOf(bytes: Uint8Array, needle: number[]): number {
+  for (let i = 0; i + needle.length <= bytes.length; i += 1) {
+    if (needle.every((b, j) => bytes[i + j] === b)) return i;
+  }
+  return -1;
 }
 
 const riffSize = (bytes: Uint8Array) =>
@@ -267,6 +275,50 @@ describe('stripImageMetadata', () => {
     expect(riffSize(stripped)).toBe(stripped.length - 8);
     expect(stripped[20] & 0x08).toBe(0);
     expect(stripped[20] & 0x02).toBe(0x02);
+    expect(isAnimatedImage(stripped, 'image/webp')).toBe(true);
+  });
+
+  // A PNG or WebP sent as it is (an animation, or full quality) used to keep
+  // its whole EXIF block whenever it was rotated, GPS included, because only
+  // the JPEG path knew how to keep the tag without the rest.
+  it('keeps only the orientation of a PNG that is not upright', () => {
+    const original = png([
+      pngChunk('eXIf', [...tiff(6), ...chars('GPS-51N')]),
+      pngChunk('tEXt', chars('Author\0someone')),
+      pngChunk('IDAT', [1, 2]),
+    ]);
+    const stripped = stripImageMetadata(original, 'image/png');
+
+    expect(has(stripped, 'GPS-51N')).toBe(false);
+    expect(has(stripped, 'someone')).toBe(false);
+    expect(imageOrientation(stripped, 'image/png')).toBe(6);
+    expect(has(stripped, 'IEND')).toBe(true);
+    // A decoder that checks CRCs drops a chunk whose CRC is wrong, and with
+    // it the orientation the rebuild exists to keep.
+    const type = indexOf(stripped, chars('eXIf'));
+    const view = new DataView(stripped.buffer, stripped.byteOffset);
+    const length = view.getUint32(type - 4);
+    expect(view.getUint32(type + 4 + length)).toBe(
+      crc32(stripped.subarray(type, type + 4 + length))
+    );
+  });
+
+  it('keeps only the orientation of a WebP that is not upright', () => {
+    const original = webp([
+      vp8x(0x08 | 0x04 | 0x02),
+      riffChunk('ANMF', [1, 2, 3, 4]),
+      riffChunk('EXIF', [...tiff(8), ...chars('GPS-51N')]),
+      riffChunk('XMP ', chars('<x/>')),
+    ]);
+    const stripped = stripImageMetadata(original, 'image/webp');
+
+    expect(has(stripped, 'GPS-51N')).toBe(false);
+    expect(has(stripped, 'XMP ')).toBe(false);
+    expect(imageOrientation(stripped, 'image/webp')).toBe(8);
+    expect(riffSize(stripped)).toBe(stripped.length - 8);
+    // EXIF is still present, so its bit stays; XMP is gone, so its bit goes.
+    expect(stripped[20] & 0x08).toBe(0x08);
+    expect(stripped[20] & 0x04).toBe(0);
     expect(isAnimatedImage(stripped, 'image/webp')).toBe(true);
   });
 

@@ -1,10 +1,15 @@
 // Keeping an attachment forever, on this phone, for free.
 //
 // Server-side pruning exists because Supabase storage is finite, not because
-// storage is a product. Nothing is sold back to the user here: a pin downloads
-// the object, opens it with the same file key the bubble already used, and
-// writes the plaintext into app-private storage. The server copy then prunes on
-// the ordinary schedule and the pinned copy outlives it at no cost.
+// storage is a product. Nothing is sold back to the user here: a pin takes the
+// bytes the bubble already decrypted, seals them under a fresh key of its own,
+// and writes them into app-private storage. The server copy then prunes on the
+// ordinary schedule and the pinned copy outlives it at no cost.
+//
+// Sealed because the sandbox is only as private as the phone. The message text
+// beside it sits in a SQLCipher file, and a pinned photo written as plaintext
+// was the one decrypted thing on disk outside it. The key is kept in the pin's
+// row inside that store, so reaching the file is no longer reaching the picture.
 //
 // App-private rather than the gallery. `Directory.Data` sits inside the app's
 // sandbox, which no other app and no media scanner can read. Saving to the
@@ -13,6 +18,7 @@
 import { Directory, Filesystem } from '@capacitor/filesystem';
 import {
   allPins,
+  localDbOwner,
   autoKeptPins,
   cachedPin,
   openLocalDb,
@@ -22,11 +28,15 @@ import {
   type PinnedMedia,
 } from './localdb';
 import { mimeForPath } from './media';
+import { openFile, sealFileParts } from './media-crypto';
 import type { MediaType } from './types';
 import { isMobileNative } from './platform';
 
-/** Where pinned plaintext lives inside the sandbox. */
-const PIN_DIR = 'pins';
+/** Where sealed pins live inside the sandbox. A folder of its own rather than
+ *  `pins/`, where builds before sealing wrote plaintext: converting one of
+ *  those writes the sealed copy beside it before the row moves, so the two
+ *  names must never be the same file. */
+const PIN_DIR = 'pins/sealed';
 
 export { pinnedIds };
 
@@ -67,6 +77,7 @@ export async function loadPins(): Promise<void> {
   const rows = await allPins();
   loaded = true;
   publish(new Map(rows.map((row) => [row.message_id, row])));
+  if (isMobileNative()) void sealLegacyPins().catch(() => {});
 }
 
 /** True once the store has answered. Until then the snapshot is empty for the
@@ -94,7 +105,7 @@ export function forgetPinIndex(): void {
   publish(EMPTY);
 }
 
-function pinPath(messageId: string, objectPath: string): string {
+function pinPath(messageId: string, objectPath: string, tag = ''): string {
   // Read off the last segment, not the whole path: a dot anywhere in a folder
   // name would otherwise be taken for the extension of a file that has none.
   const name = objectPath.split('/').pop() ?? '';
@@ -102,7 +113,7 @@ function pinPath(messageId: string, objectPath: string): string {
   const ext = dot > 0 ? name.slice(dot + 1) : '';
   // Named for the message, not the object: two forwards of the same file share
   // an object path, and one being unpinned would delete the other's bytes.
-  return `${PIN_DIR}/${messageId}${ext ? `.${ext}` : ''}`;
+  return `${PIN_DIR}/${messageId}${tag}${ext ? `.${ext}` : ''}`;
 }
 
 /*
@@ -188,20 +199,22 @@ export async function pinMedia(
    *  `auto` CASE in `putPin`. */
   auto = false
 ): Promise<void> {
-  const path = pinPath(messageId, objectPath);
+  // A file already sealed is this same attachment, so a hand pin over an
+  // auto-kept one only rewrites the row. Writing it again would also open a
+  // window where the file is under a new key and the row still names the old.
+  const existing = await cachedPin(messageId);
+  let path = existing?.file_key ? existing.file_path : pinPath(messageId, objectPath);
+  let fileKey = existing?.file_key ?? null;
 
-  if (isMobileNative()) {
-    await Filesystem.writeFile({
-      path,
-      data: toBase64(bytes),
-      directory: Directory.Data,
-      recursive: true,
-    });
+  if (isMobileNative() && !fileKey) {
+    path = pinPath(messageId, objectPath);
+    fileKey = await writeSealed(path, bytes);
   }
 
-  const row = {
+  const row: PinnedMedia = {
     message_id: messageId,
     file_path: path,
+    file_key: fileKey,
     pinned_at: new Date().toISOString(),
     // Copied off the row rather than looked up later: by the time it matters
     // the server row has been stripped of all three.
@@ -212,6 +225,88 @@ export async function pinMedia(
   };
   await putPin(row);
   withPin(row);
+  // A plaintext pin from an older build, now superseded by the sealed copy.
+  if (existing && existing.file_path !== path) await deletePinFile(existing.file_path);
+}
+
+/** Seal `bytes` and write them to `path`, returning the key as base64. */
+async function writeSealed(path: string, bytes: Uint8Array): Promise<string> {
+  const { nonce, sealed, key } = await sealFileParts(bytes);
+  await Filesystem.writeFile({
+    path,
+    // Two encodings joined rather than one over a joined array, which would
+    // copy the whole ciphertext to save nothing. Exact because the nonce is
+    // 24 bytes, a multiple of 3: its base64 ends on a whole quad with no
+    // padding, so the join is precisely the encoding of nonce||sealed.
+    data: toBase64(nonce) + toBase64(sealed),
+    directory: Directory.Data,
+    recursive: true,
+  });
+  return toBase64(key);
+}
+
+async function deletePinFile(path: string): Promise<void> {
+  if (!isMobileNative()) return;
+  await Filesystem.deleteFile({ path, directory: Directory.Data }).catch(() => {});
+}
+
+async function readPinFile(path: string): Promise<Uint8Array> {
+  const { data } = await Filesystem.readFile({ path, directory: Directory.Data });
+  return fromBase64(typeof data === 'string' ? data : await data.text());
+}
+
+/**
+ * Seal every pin an older build wrote as plaintext, once per account per
+ * session.
+ *
+ * Ordered so that no crash can strand a picture: the sealed copy is written to
+ * its own path first, the row is moved to it second, and the plaintext is
+ * deleted last. Stopped short anywhere, the row still names a file it can
+ * open, and the next pass picks it up again.
+ *
+ * Runs against whichever store is open, so it checks the owner before every
+ * write: an account switch mid-pass must not record one account's pin in the
+ * next one's store. Passes are queued rather than run side by side, because two
+ * of them converting the same file would each write it under a different key.
+ */
+const sealedFor = new Set<string>();
+let sealQueue: Promise<void> = Promise.resolve();
+
+export function sealLegacyPins(): Promise<void> {
+  sealQueue = sealQueue.then(sealPass, sealPass);
+  return sealQueue;
+}
+
+async function sealPass(): Promise<void> {
+  const who = localDbOwner();
+  if (!who || sealedFor.has(who)) return;
+  for (const pin of await allPins()) {
+    if (pin.file_key) continue;
+    if (localDbOwner() !== who) return;
+    // Tagged so it can never be the path `pinMedia` writes. A hand pin of this
+    // same message landing mid-pass seals to the untagged name, and the
+    // cleanup below would otherwise delete the file that pin just recorded.
+    const path = pinPath(pin.message_id, pin.file_path, '.converted');
+    try {
+      const fileKey = await writeSealed(path, await readPinFile(pin.file_path));
+      // Re-read: the pin may have been removed, or re-pinned, while this was
+      // reading and sealing. Either way the sealed copy is not wanted.
+      const current = await cachedPin(pin.message_id);
+      if (localDbOwner() !== who || current?.file_path !== pin.file_path) {
+        await deletePinFile(path);
+        if (localDbOwner() !== who) return;
+        continue;
+      }
+      const row = { ...current, file_path: path, file_key: fileKey };
+      await putPin(row);
+      withPin(row);
+      await deletePinFile(pin.file_path);
+    } catch {
+      // The plaintext is gone or unreadable. Nothing left to seal, and
+      // `pinnedObjectUrl` drops the row the first time someone asks for it.
+    }
+  }
+  sealedFor.add(who);
 }
 
 /**
@@ -244,11 +339,7 @@ export async function keepMedia(
 export async function clearAutoKeptMedia(): Promise<void> {
   const kept = await autoKeptPins();
   for (const pin of kept) {
-    if (isMobileNative()) {
-      await Filesystem.deleteFile({ path: pin.file_path, directory: Directory.Data }).catch(
-        () => {}
-      );
-    }
+    await deletePinFile(pin.file_path);
     await removePin(pin.message_id);
     withoutPin(pin.message_id);
   }
@@ -283,16 +374,18 @@ export async function pinnedObjectUrl(
   if (!pin || !isMobileNative()) return null;
 
   try {
-    const { data } = await Filesystem.readFile({ path: pin.file_path, directory: Directory.Data });
-    const bytes = fromBase64(typeof data === 'string' ? data : await data.text());
+    const raw = await readPinFile(pin.file_path);
+    const bytes = pin.file_key ? await openFile(raw, fromBase64(pin.file_key)) : raw;
     return URL.createObjectURL(
       new Blob([bytes.slice()], { type: mimeForPath(pin.file_path, kind) })
     );
   } catch {
     // The row outlived the file — a cleared cache, or a restore that did not
-    // carry the sandbox. Drop the row so the UI stops promising a copy it does
-    // not have, and drop it from the index too: left there, `restorePinned`
-    // would go on rebuilding a bubble around bytes that are not coming.
+    // carry the sandbox, or the file no longer opens under the row's key.
+    // Drop the row so the UI stops promising a copy it does not have, and drop
+    // it from the index too: left there, `restorePinned` would go on rebuilding
+    // a bubble around bytes that are not coming.
+    await deletePinFile(pin.file_path);
     await removePin(messageId);
     withoutPin(messageId);
     return null;
@@ -338,11 +431,7 @@ export async function clearPinnedMedia(): Promise<void> {
   const pins = await allPins();
   publish(EMPTY);
   for (const pin of pins) {
-    if (isMobileNative()) {
-      await Filesystem.deleteFile({ path: pin.file_path, directory: Directory.Data }).catch(
-        () => {}
-      );
-    }
+    await deletePinFile(pin.file_path);
     await removePin(pin.message_id);
   }
 }
@@ -387,7 +476,5 @@ export async function unpinMedia(messageId: string): Promise<void> {
   const pin = await cachedPin(messageId);
   await removePin(messageId);
   withoutPin(messageId);
-  if (pin && isMobileNative()) {
-    await Filesystem.deleteFile({ path: pin.file_path, directory: Directory.Data }).catch(() => {});
-  }
+  if (pin) await deletePinFile(pin.file_path);
 }

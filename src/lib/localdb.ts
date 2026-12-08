@@ -51,8 +51,8 @@ export interface HistorySync {
   complete: number;
 }
 
-/** A pinned attachment: the plaintext bytes are on this device, at
- *  `file_path`, and the server copy may be pruned at any time. Local only —
+/** A pinned attachment: its bytes are on this device, at `file_path`, and the
+ *  server copy may be pruned at any time. Local only —
  *  a pin is a promise this phone makes, not one the server keeps. */
 export interface PinnedMedia {
   message_id: string;
@@ -73,6 +73,11 @@ export interface PinnedMedia {
    *  what "clear automatically kept media" needs to tell apart, so that tidying
    *  up storage never throws away something somebody deliberately kept. */
   auto?: boolean;
+  /** Base64 key the file at `file_path` is sealed under (`lib/pins.ts`). It
+   *  lives here, inside the SQLCipher store, so the file beside it is only as
+   *  readable as this row. Null on a pin written before files were sealed,
+   *  whose file is still plaintext until `sealLegacyPins` reaches it. */
+  file_key?: string | null;
 }
 
 /** A peer's public key as this device first saw it, and whether a human ever
@@ -201,7 +206,8 @@ CREATE TABLE IF NOT EXISTS pins (
   media_path TEXT,
   media_type TEXT,
   caption    TEXT,
-  auto       INTEGER
+  auto       INTEGER,
+  file_key   TEXT
 );
 
 CREATE TABLE IF NOT EXISTS chat_flags (
@@ -351,6 +357,12 @@ function historyStore(): Map<string, HistorySync> | null {
   return scoped(historyMemory);
 }
 
+/** Whose store is open, so a long background pass can notice that the account
+ *  changed under it and stop before writing into the wrong one. */
+export function localDbOwner(): string | null {
+  return owner;
+}
+
 /** Opens the store belonging to `userId`, closing whichever one was open. */
 export async function openLocalDb(userId: string): Promise<void> {
   if (owner === userId && (db || !native())) return;
@@ -405,6 +417,8 @@ export async function openLocalDb(userId: string): Promise<void> {
       'pins ADD COLUMN auto INTEGER',
       // The pinned signing key. See `CachedContact.signing_key`.
       'contacts ADD COLUMN signing_key TEXT',
+      // The key a pinned file is sealed under. See `PinnedMedia.file_key`.
+      'pins ADD COLUMN file_key TEXT',
     ]) {
       try {
         await db.execute(`ALTER TABLE ${column}`);
@@ -781,10 +795,12 @@ export async function putPin(row: PinnedMedia): Promise<void> {
     return;
   }
   await db?.run(
-    `INSERT INTO pins (message_id, file_path, pinned_at, media_path, media_type, caption, auto)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO pins
+       (message_id, file_path, pinned_at, media_path, media_type, caption, auto, file_key)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(message_id) DO UPDATE SET
        file_path = excluded.file_path,
+       file_key = excluded.file_key,
        pinned_at = excluded.pinned_at,
        media_path = excluded.media_path,
        media_type = excluded.media_type,
@@ -801,6 +817,7 @@ export async function putPin(row: PinnedMedia): Promise<void> {
       row.media_type,
       row.caption,
       row.auto ? 1 : 0,
+      row.file_key ?? null,
     ]
   );
 }

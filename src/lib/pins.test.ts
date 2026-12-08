@@ -12,6 +12,7 @@ import {
   unpinMedia,
 } from './pins';
 import { __base64ForTests } from './pins';
+import { openFile, sealFileParts } from './media-crypto';
 import { restorePinned } from './pin-restore';
 import type { Message } from './types';
 
@@ -205,5 +206,30 @@ describe('base64 round trip', () => {
     for (let i = 0; i < bytes.length; i += 1) binary += String.fromCharCode(bytes[i]);
 
     expect(toBase64(bytes)).toBe(btoa(binary));
+  });
+});
+
+describe('sealed pin file', () => {
+  const { toBase64, fromBase64 } = __base64ForTests;
+
+  // `writeSealed` encodes the nonce and the ciphertext separately and joins the
+  // text. That is only the encoding of the joined bytes because the nonce ends
+  // on a whole base64 quad; if it ever stopped doing so, every pinned file
+  // would fail to open and be dropped as missing.
+  it.each([0, 1, 2, 3, 0x8000 * 3 + 1])('opens %i bytes written the way a pin is', async (n) => {
+    const bytes = new Uint8Array(n).map((_, i) => (i * 13) & 0xff);
+    const { nonce, sealed, key } = await sealFileParts(bytes);
+    const file = fromBase64(toBase64(nonce) + toBase64(sealed));
+
+    expect(toBase64(nonce)).not.toContain('=');
+    expect([...(await openFile(file, fromBase64(toBase64(key))))]).toEqual([...bytes]);
+  });
+
+  it('does not open under another pin\'s key', async () => {
+    const a = await sealFileParts(new Uint8Array([1, 2, 3]));
+    const b = await sealFileParts(new Uint8Array([1, 2, 3]));
+    const file = fromBase64(toBase64(a.nonce) + toBase64(a.sealed));
+
+    await expect(openFile(file, b.key)).rejects.toThrow();
   });
 });
