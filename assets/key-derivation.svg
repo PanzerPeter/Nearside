@@ -20,9 +20,9 @@
   <text x="315" y="208" text-anchor="middle" font-size="12" fill="#93c5ff">never leaves the phone</text>
 
   <!-- Three derived keys -->
-  <path d="M400 170 C430 170 430 70 462 70" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M400 170 C426 170 426 70 446 70 H462" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
   <path d="M400 182 H462" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
-  <path d="M400 194 C430 194 430 294 462 294" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M400 194 C426 194 426 294 446 294 H462" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
 
   <rect x="466" y="44" width="150" height="52" rx="10" fill="#1f232a" stroke="#2e333b"/>
   <text x="541" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#e5e8ed">Box key</text>

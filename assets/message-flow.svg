@@ -46,7 +46,7 @@
   <text x="741" y="267" text-anchor="middle" font-size="12" fill="#8393ae">powers search and previews</text>
 
   <!-- Wires -->
-  <path d="M234 194 C280 194 290 104 341 104" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M234 194 C276 194 284 104 323 104 H341" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
   <path d="M535 104 H642" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
   <text x="440" y="316" text-anchor="middle" font-size="12" fill="#8393ae">The server stores the sealed row and nothing else. There is no message column to fill.</text>
 </svg>
