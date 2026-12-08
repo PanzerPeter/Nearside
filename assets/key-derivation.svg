@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" width="880" height="400" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>Key derivation: a twelve-word phrase gives a seed, the seed gives a box key, a signing key and a vault key, and each key seals a different kind of data.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a8ff7"/>
+    </marker>
+  </defs>
+  <rect width="880" height="400" rx="14" fill="#161a20"/>
+
+  <!-- Phrase and seed -->
+  <rect x="24" y="150" width="160" height="64" rx="10" fill="#1f232a" stroke="#2e333b"/>
+  <text x="104" y="178" text-anchor="middle" font-size="15" font-weight="600" fill="#e5e8ed">12-word phrase</text>
+  <text x="104" y="198" text-anchor="middle" font-size="12" fill="#8393ae">your only backup</text>
+
+  <path d="M184 182 H226" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="138" width="170" height="88" rx="10" fill="#1d4187" stroke="#2f66c4"/>
+  <text x="315" y="168" text-anchor="middle" font-size="15" font-weight="600" fill="#e5e8ed">Seed</text>
+  <text x="315" y="190" text-anchor="middle" font-size="12" fill="#93c5ff">Keystore / Keychain</text>
+  <text x="315" y="208" text-anchor="middle" font-size="12" fill="#93c5ff">never leaves the phone</text>
+
+  <!-- Three derived keys -->
+  <path d="M400 170 C430 170 430 70 462 70" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M400 182 H462" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M400 194 C430 194 430 294 462 294" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="466" y="44" width="150" height="52" rx="10" fill="#1f232a" stroke="#2e333b"/>
+  <text x="541" y="67" text-anchor="middle" font-size="14" font-weight="600" fill="#e5e8ed">Box key</text>
+  <text x="541" y="85" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#8393ae">crypto_box</text>
+
+  <rect x="466" y="156" width="150" height="52" rx="10" fill="#1f232a" stroke="#2e333b"/>
+  <text x="541" y="179" text-anchor="middle" font-size="14" font-weight="600" fill="#e5e8ed">Signing key</text>
+  <text x="541" y="197" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#8393ae">Ed25519</text>
+
+  <rect x="466" y="268" width="150" height="52" rx="10" fill="#1f232a" stroke="#2e333b"/>
+  <text x="541" y="291" text-anchor="middle" font-size="14" font-weight="600" fill="#e5e8ed">Vault key</text>
+  <text x="541" y="309" text-anchor="middle" font-size="11" font-family="ui-monospace, Menlo, monospace" fill="#8393ae">crypto_secretbox</text>
+
+  <!-- What each one protects -->
+  <path d="M616 70 H648" stroke="#8393ae" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="656" y="58" font-size="13" fill="#e5e8ed">1:1 messages</text>
+  <text x="656" y="76" font-size="13" fill="#e5e8ed">call signalling</text>
+  <text x="656" y="94" font-size="13" fill="#e5e8ed">room keys, one per member</text>
+
+  <path d="M616 182 H648" stroke="#8393ae" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="656" y="178" font-size="13" fill="#e5e8ed">signs room messages,</text>
+  <text x="656" y="196" font-size="13" fill="#e5e8ed">checked before opening</text>
+
+  <path d="M616 294 H648" stroke="#8393ae" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="656" y="281" font-size="13" fill="#e5e8ed">note-to-self, stickers,</text>
+  <text x="656" y="299" font-size="13" fill="#e5e8ed">nicknames, chat</text>
+  <text x="656" y="317" font-size="13" fill="#e5e8ed">backgrounds</text>
+
+  <!-- Attachments footnote -->
+  <rect x="24" y="346" width="832" height="34" rx="8" fill="none" stroke="#2e333b" stroke-dasharray="4 3"/>
+  <text x="440" y="368" text-anchor="middle" font-size="12" fill="#8393ae">Attachments get a random key per file. That key travels sealed inside the message, under the keys above.</text>
+</svg>

@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 330" width="880" height="330" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+  <title>How a message travels: sealed on the sender's phone, stored sealed on the server, opened on the recipient's phone.</title>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#4a8ff7"/>
+    </marker>
+  </defs>
+  <rect width="880" height="330" rx="14" fill="#161a20"/>
+
+  <!-- Sender -->
+  <rect x="24" y="36" width="230" height="258" rx="12" fill="#1f232a" stroke="#2e333b"/>
+  <text x="139" y="66" text-anchor="middle" font-size="16" font-weight="600" fill="#e5e8ed">Your phone</text>
+  <rect x="44" y="84" width="190" height="40" rx="8" fill="#2e333b"/>
+  <text x="139" y="109" text-anchor="middle" font-size="14" fill="#e5e8ed">"see you at 7pm"</text>
+  <text x="139" y="146" text-anchor="middle" font-size="12" fill="#8393ae">sealed with the peer's key</text>
+  <path d="M139 152 V168" stroke="#8393ae" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="44" y="174" width="190" height="40" rx="8" fill="#1d4187"/>
+  <text x="139" y="199" text-anchor="middle" font-size="14" font-family="ui-monospace, Menlo, monospace" fill="#93c5ff">8f3a…c91e</text>
+  <rect x="44" y="232" width="190" height="44" rx="8" fill="none" stroke="#2e333b" stroke-dasharray="4 3"/>
+  <text x="139" y="251" text-anchor="middle" font-size="12" fill="#8393ae">local SQLite copy</text>
+  <text x="139" y="267" text-anchor="middle" font-size="12" fill="#8393ae">powers search and previews</text>
+
+  <!-- Server -->
+  <rect x="325" y="36" width="230" height="258" rx="12" fill="#1f232a" stroke="#2e333b"/>
+  <text x="440" y="66" text-anchor="middle" font-size="16" font-weight="600" fill="#e5e8ed">Supabase</text>
+  <rect x="345" y="84" width="190" height="40" rx="8" fill="#1d4187"/>
+  <text x="440" y="109" text-anchor="middle" font-size="14" font-family="ui-monospace, Menlo, monospace" fill="#93c5ff">8f3a…c91e</text>
+  <text x="345" y="154" font-size="12" font-weight="600" fill="#e0a63b">Can see</text>
+  <text x="345" y="172" font-size="12" fill="#e5e8ed">who, to whom, when</text>
+  <text x="345" y="188" font-size="12" fill="#e5e8ed">size, last seen</text>
+  <text x="345" y="220" font-size="12" font-weight="600" fill="#27a644">Cannot see</text>
+  <text x="345" y="238" font-size="12" fill="#e5e8ed">messages, media, names,</text>
+  <text x="345" y="254" font-size="12" fill="#e5e8ed">bios, reactions, keys</text>
+
+  <!-- Recipient -->
+  <rect x="626" y="36" width="230" height="258" rx="12" fill="#1f232a" stroke="#2e333b"/>
+  <text x="741" y="66" text-anchor="middle" font-size="16" font-weight="600" fill="#e5e8ed">Their phone</text>
+  <rect x="646" y="84" width="190" height="40" rx="8" fill="#1d4187"/>
+  <text x="741" y="109" text-anchor="middle" font-size="14" font-family="ui-monospace, Menlo, monospace" fill="#93c5ff">8f3a…c91e</text>
+  <text x="741" y="146" text-anchor="middle" font-size="12" fill="#8393ae">opened with their own key</text>
+  <path d="M741 152 V168" stroke="#8393ae" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="646" y="174" width="190" height="40" rx="8" fill="#2e333b"/>
+  <text x="741" y="199" text-anchor="middle" font-size="14" fill="#e5e8ed">"see you at 7pm"</text>
+  <rect x="646" y="232" width="190" height="44" rx="8" fill="none" stroke="#2e333b" stroke-dasharray="4 3"/>
+  <text x="741" y="251" text-anchor="middle" font-size="12" fill="#8393ae">local SQLite copy</text>
+  <text x="741" y="267" text-anchor="middle" font-size="12" fill="#8393ae">powers search and previews</text>
+
+  <!-- Wires -->
+  <path d="M234 194 C280 194 290 104 341 104" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <path d="M535 104 H642" fill="none" stroke="#4a8ff7" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="440" y="316" text-anchor="middle" font-size="12" fill="#8393ae">The server stores the sealed row and nothing else. There is no message column to fill.</text>
+</svg>
