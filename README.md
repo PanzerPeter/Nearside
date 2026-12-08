@@ -163,7 +163,7 @@ The app shows this list on its own screen as well.
 
 ## Getting started
 
-Requirements: Node 22 and a Supabase project.
+Requirements: Node 24 (the Capacitor 9 CLI refuses older) and a Supabase project.
 
 ```bash
 npm install

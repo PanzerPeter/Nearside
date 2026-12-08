@@ -14,6 +14,13 @@ one of them drifts.
 
 ## [Unreleased]
 
+### Changed
+
+- **Nearside now needs Android 8.0 or iOS 16 or newer.** The app moved to the
+  current generation of the framework it is built on, which no longer supports
+  Android 7 or iOS 15. Phones on those versions keep the version they have but
+  will not receive updates.
+
 ## [1.23.2] — 2026-12-08
 
 ### Security

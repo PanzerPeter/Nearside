@@ -137,7 +137,7 @@ public class CallNative extends Plugin {
      * `setSpeakerphoneOn` was deprecated in Android 12 in favour of
      * `setCommunicationDevice`, and on 13 and 14 the old call is increasingly a
      * no-op — a voice call that will not leave the earpiece on a modern phone
-     * is this API and nothing else. Both paths are kept because minSdk is 24.
+     * is this API and nothing else. Both paths are kept because minSdk is 26.
      *
      * Wired and Bluetooth headsets are deliberately not handled: routing to a
      * Bluetooth device needs BLUETOOTH_CONNECT, and asking a messenger's users

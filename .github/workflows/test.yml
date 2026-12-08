@@ -22,7 +22,7 @@ jobs:
         with:
           # 22, not 20: @supabase/supabase-js warns on every import under 20 and
           # will drop support for it.
-          node-version: 22
+          node-version: 24
           cache: npm
       - run: npm ci
       - run: npm run ${{ matrix.task }}
