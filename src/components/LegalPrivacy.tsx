@@ -224,7 +224,10 @@ export const privacySections: LegalSection[] = [
           account. Attachments are trimmed automatically once a conversation passes 20 photos and
           videos or 50 voice messages, oldest first, unless you pinned them to this phone. Codes for
           adding a contact expire after ten minutes and work once. The record that a notification was
-          sent exists so the same message is never announced twice.
+          sent exists so the same message is never announced twice. The record of when a
+          conversation last made your phone ring, which keeps a burst of messages to one sound, is
+          deleted after an hour. The record that a report about someone was filed is deleted after
+          a year.
         </p>
         <p>
           That trim is about the server&rsquo;s storage, not yours. Your phone can keep its own copy

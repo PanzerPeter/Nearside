@@ -15,3 +15,25 @@ describe('setScreenGuard', () => {
     await expect(setScreenGuard(false)).resolves.toBeUndefined();
   });
 });
+
+describe('screen security', () => {
+  it('remembers the choice, and reads off when storage is missing', async () => {
+    const { screenSecurityOn, setScreenSecurity } = await import('./screen-guard');
+    expect(screenSecurityOn()).toBe(false);
+
+    const store = new Map<string, string>();
+    vi.stubGlobal('localStorage', {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    });
+    try {
+      await setScreenSecurity(true);
+      expect(screenSecurityOn()).toBe(true);
+      await setScreenSecurity(false);
+      expect(screenSecurityOn()).toBe(false);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+});

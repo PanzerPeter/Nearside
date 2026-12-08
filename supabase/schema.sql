@@ -3095,6 +3095,16 @@ BEGIN
   -- what stops a redeemed code being minted again while it is still live.
   DELETE FROM public.connect_tokens WHERE expires_at < now();
 
+  -- Records that have stopped doing anything (0064). An alert anchor older
+  -- than `ALERT_IDLE_RESET_MS` (five minutes, in send-push) rings exactly as a
+  -- missing one does, so past an hour all a row still says is when this
+  -- person's phone last rang for that one: a who-contacts-whom log, for every
+  -- pair that ever spoke. A report is counted against its reporter for a day
+  -- and read by nobody after a year.
+  DELETE FROM public.push_alerts      WHERE alerted_at < now() - interval '1 hour';
+  DELETE FROM public.room_push_alerts WHERE alerted_at < now() - interval '1 hour';
+  DELETE FROM public.reports          WHERE created_at < now() - interval '1 year';
+
   -- Best effort. The rows above held the only copies of these files' keys, so
   -- the bytes are already unopenable; this reclaims the listing.
   --

@@ -1,0 +1,1 @@
+Screen security without an app lock: a switch in Settings › Privacy blocks screenshots and hides Nearside in recent apps. The server now deletes notification timing records after an hour and report records after a year. Needs Android 8.0 or newer.

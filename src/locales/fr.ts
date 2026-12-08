@@ -733,7 +733,7 @@ export const fr: Catalog = {
     'Une ligne par notification envoyée, pour qu’un message ne soit jamais notifié deux fois. Une notification dit de qui vient un message et rien de ce qu’il dit, parce que le serveur n’a rien à en dire.',
   'server.push_alerts.label': 'Délai entre deux sons de notification',
   'server.push_alerts.note':
-    'La dernière fois qu’une conversation a fait sonner ton téléphone, pour qu’une rafale de messages arrive comme une seule alerte au lieu de six. Une ligne par paire de personnes, réécrite à chaque fois. C’est une copie plus grossière de ce que les lignes de messages ci-dessus enregistrent déjà, et la raison pour laquelle ton téléphone n’a jamais à dire au serveur quelle conversation tu as ouverte.',
+    'La dernière fois qu’une conversation a fait sonner ton téléphone, pour qu’une rafale de messages arrive comme une seule alerte au lieu de six. Une ligne par paire de personnes, réécrite à chaque fois. C’est une copie plus grossière de ce que les lignes de messages ci-dessus enregistrent déjà, et la raison pour laquelle ton téléphone n’a jamais à dire au serveur quelle conversation tu as ouverte. Supprimée au bout d’une heure, quand elle ne change plus rien.',
   'server.room_message_reactions.label': 'Réactions dans les groupes',
   'server.room_message_reactions.note':
     'Comme les réactions en tête-à-tête, scellées avec la clé du groupe : l’émoji est chiffré, mais pas qui a réagi à quoi ni quand.',
@@ -745,7 +745,7 @@ export const fr: Catalog = {
     'Une ligne par message de groupe déjà notifié, pour que personne ne reçoive deux fois la même bannière. Cela enregistre qu’une notification est partie, jamais ce qu’il y avait dans le message.',
   'server.room_push_alerts.label': 'Délai entre deux sons pour un groupe',
   'server.room_push_alerts.note':
-    'La dernière fois qu’un groupe a fait sonner ton téléphone, pour qu’un groupe agité arrive comme une seule alerte au lieu de vingt. Une ligne par personne et par groupe, réécrite à chaque fois.',
+    'La dernière fois qu’un groupe a fait sonner ton téléphone, pour qu’un groupe agité arrive comme une seule alerte au lieu de vingt. Une ligne par personne et par groupe, réécrite à chaque fois. Supprimée au bout d’une heure, quand elle ne change plus rien.',
   'server.push_config.label': 'Configuration du serveur',
   'server.push_config.note': 'De la tuyauterie serveur pour les notifications. Elle ne contient rien sur toi.',
   'serverView.intro':
@@ -915,6 +915,9 @@ export const fr: Catalog = {
   'privacy.lockImmediate': 'La sortie de l’application',
   'privacy.lockOneMinute': '1 minute',
   'privacy.lockFiveMinutes': '5 minutes',
+  'privacy.screenSecurity': 'Sécurité de l’écran',
+  'privacy.screenSecurityHint': 'Bloque les captures et enregistrements d’écran et masque Nearside dans les applis récentes',
+  'privacy.screenSecurityLocked': 'Toujours activée tant que le verrouillage de l’appli est activé',
   'privacy.hiddenRequests': 'Masqués et bloqués',
   'privacy.hiddenRequestsHint': 'Les personnes que vous avez bloquées et celles dont cet appareil n’affiche pas les demandes',
   'privacy.lockNote':
@@ -1190,7 +1193,7 @@ export const fr: Catalog = {
   'server.blocks.label': 'Blocages',
   'server.blocks.note': 'Qui a bloqué qui, et quand. Les deux personnes concernées voient la ligne : c’est ainsi que la personne bloquée est prévenue.',
   'server.reports.label': 'Signalements',
-  'server.reports.note': 'Qui a signalé qui, et quand. La plainte et les messages que l’auteur choisit de joindre sont envoyés par e-mail à l’équipe Nearside et ne sont jamais stockés ici. Votre compte ne peut pas lire cette table.',
+  'server.reports.note': 'Qui a signalé qui, et quand. La plainte et les messages que l’auteur choisit de joindre sont envoyés par e-mail à l’équipe Nearside et ne sont jamais stockés ici. Votre compte ne peut pas lire cette table. Supprimé au bout d’un an.',
 
   'room.addPeople': 'Ajouter des personnes',
   'room.addTitle': 'Ajouter des personnes à {name}',

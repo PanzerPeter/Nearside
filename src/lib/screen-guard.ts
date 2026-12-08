@@ -44,3 +44,34 @@ export async function setScreenGuard(on: boolean, reason = 'default'): Promise<v
     // screen it protects is still worth showing; it is just not protected.
   }
 }
+
+const SCREEN_SECURITY_KEY = 'nearside.screenSecurity';
+
+/**
+ * The standing choice to hold the flag all the time, without an app lock.
+ *
+ * Before this existed the only way to keep a conversation out of the recents
+ * switcher and out of screenshots was to set a passphrase, which is a much
+ * bigger ask than the protection needs. Device-wide rather than per account:
+ * it is about who can see this phone's screen, not about whose chats are on it.
+ * Off by default, because it also stops the person holding the phone taking a
+ * screenshot of their own chat, and turning that off for them silently would
+ * read as a bug.
+ */
+export function screenSecurityOn(): boolean {
+  try {
+    return localStorage.getItem(SCREEN_SECURITY_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export async function setScreenSecurity(on: boolean): Promise<void> {
+  try {
+    if (on) localStorage.setItem(SCREEN_SECURITY_KEY, '1');
+    else localStorage.removeItem(SCREEN_SECURITY_KEY);
+  } catch {
+    // Applies for this run and is forgotten at the next launch.
+  }
+  await setScreenGuard(on, 'screen-security');
+}

@@ -737,7 +737,7 @@ export const de: Catalog = {
     'Eine Zeile pro gesendeter Mitteilung, damit eine Nachricht nie zweimal gemeldet wird. Eine Mitteilung sagt, von wem eine Nachricht ist, und nichts über ihren Inhalt, weil es hier für den Server nichts zu sagen gibt.',
   'server.push_alerts.label': 'Abklingzeit für den Mitteilungston',
   'server.push_alerts.note':
-    'Wann eine Unterhaltung dein Telefon zuletzt einen Ton machen ließ, damit ein Schwall von Nachrichten als eine Meldung ankommt statt als sechs. Eine Zeile pro Personenpaar, jedes Mal überschrieben. Es ist eine gröbere Kopie dessen, was die Nachrichtenzeilen oben ohnehin festhalten, und der Grund, warum dein Telefon dem Server nie sagen muss, welchen Chat du offen hast.',
+    'Wann eine Unterhaltung dein Telefon zuletzt einen Ton machen ließ, damit ein Schwall von Nachrichten als eine Meldung ankommt statt als sechs. Eine Zeile pro Personenpaar, jedes Mal überschrieben. Es ist eine gröbere Kopie dessen, was die Nachrichtenzeilen oben ohnehin festhalten, und der Grund, warum dein Telefon dem Server nie sagen muss, welchen Chat du offen hast. Nach einer Stunde gelöscht, wenn sie nichts mehr bewirkt.',
   'server.room_message_reactions.label': 'Reaktionen in Gruppen',
   'server.room_message_reactions.note':
     'Wie Reaktionen im Einzelchat, versiegelt mit dem Gruppenschlüssel: das Emoji ist verschlüsselt, wer wann worauf reagiert hat, nicht.',
@@ -749,7 +749,7 @@ export const de: Catalog = {
     'Eine Zeile pro Gruppennachricht, für die eine Benachrichtigung verschickt wurde, damit niemand dieselbe zweimal bekommt. Festgehalten wird, dass benachrichtigt wurde — nie, was in der Nachricht stand.',
   'server.room_push_alerts.label': 'Tonpause für Gruppen',
   'server.room_push_alerts.note':
-    'Wann eine Gruppe dein Telefon zuletzt zum Klingen gebracht hat, damit eine lebhafte Gruppe als ein Signal ankommt und nicht als zwanzig. Eine Zeile pro Person und Gruppe, jedes Mal überschrieben.',
+    'Wann eine Gruppe dein Telefon zuletzt zum Klingen gebracht hat, damit eine lebhafte Gruppe als ein Signal ankommt und nicht als zwanzig. Eine Zeile pro Person und Gruppe, jedes Mal überschrieben. Nach einer Stunde gelöscht, wenn sie nichts mehr bewirkt.',
   'server.push_config.label': 'Serverkonfiguration',
   'server.push_config.note':
     'Server-Technik für Mitteilungen. Sie enthält nichts über dich.',
@@ -925,6 +925,9 @@ export const de: Catalog = {
   'privacy.lockImmediate': 'Verlassen der App',
   'privacy.lockOneMinute': '1 Minute',
   'privacy.lockFiveMinutes': '5 Minuten',
+  'privacy.screenSecurity': 'Bildschirmschutz',
+  'privacy.screenSecurityHint': 'Screenshots und Bildschirmaufnahmen sperren und Nearside in den letzten Apps verbergen',
+  'privacy.screenSecurityLocked': 'Immer an, solange die App-Sperre an ist',
   'privacy.hiddenRequests': 'Ausgeblendet und blockiert',
   'privacy.hiddenRequestsHint': 'Blockierte Personen und Personen, deren Anfragen dieses Gerät nicht zeigt',
   'privacy.lockNote':
@@ -1208,7 +1211,7 @@ export const de: Catalog = {
   'server.blocks.label': 'Blockierungen',
   'server.blocks.note': 'Wer wen wann blockiert hat. Beide Beteiligten sehen die Zeile — so erfährt die blockierte Person davon.',
   'server.reports.label': 'Meldungen',
-  'server.reports.note': 'Wer wen wann gemeldet hat. Die Beschwerde und alle Nachrichten, die die meldende Person mitschickt, gehen per E-Mail an das Nearside-Team und werden hier nie gespeichert. Dein Konto kann diese Tabelle nicht lesen.',
+  'server.reports.note': 'Wer wen wann gemeldet hat. Die Beschwerde und alle Nachrichten, die die meldende Person mitschickt, gehen per E-Mail an das Nearside-Team und werden hier nie gespeichert. Dein Konto kann diese Tabelle nicht lesen. Nach einem Jahr gelöscht.',
 
   'room.addPeople': 'Personen hinzufügen',
   'room.addTitle': 'Personen zu {name} hinzufügen',

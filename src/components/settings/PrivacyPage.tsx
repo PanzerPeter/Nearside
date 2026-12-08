@@ -1,5 +1,14 @@
 import { useEffect, useState } from 'react';
-import { CheckCheck, Circle, Database, EyeOff, Lock, PenLine, ShieldAlert } from 'lucide-react';
+import {
+  CheckCheck,
+  Circle,
+  Database,
+  EyeOff,
+  Lock,
+  PenLine,
+  ScreenShareOff,
+  ShieldAlert,
+} from 'lucide-react';
 import { MIN_PASSPHRASE_LENGTH, type RelockAfter } from '../../lib/app-lock';
 import type { AppLock } from '../../hooks/useAppLock';
 import { ServerView } from '../ServerView';
@@ -11,6 +20,8 @@ import { fetchShareRead, setShareRead } from '../../lib/receipts';
 import { useToast } from '../../hooks/useToast';
 import { HiddenRequests } from './HiddenRequests';
 import { useT } from '../../hooks/useT';
+import { screenSecurityOn, setScreenSecurity } from '../../lib/screen-guard';
+import { isAndroid } from '../../lib/platform';
 
 interface PrivacyPageProps {
   /** The one instance owned by `App`. Calling `useAppLock` again here would
@@ -64,6 +75,7 @@ export function PrivacyPage({ appLock }: PrivacyPageProps) {
   }
 
   const lockOn = appLock.state !== 'off' && appLock.state !== 'loading';
+  const [screenSecurity, setScreenSecurityState] = useState(screenSecurityOn);
 
   async function saveAppLock() {
     if (lockPhrase !== lockRepeat) {
@@ -174,6 +186,23 @@ export function PrivacyPage({ appLock }: PrivacyPageProps) {
               <option value="5m">{t('privacy.lockFiveMinutes')}</option>
             </select>
           </label>
+        )}
+        {/* Android only: ScreenGuard is the one native implementation. With the
+            lock on the flag is held anyway, so the switch shows that rather
+            than offering an "off" that would change nothing. */}
+        {isAndroid() && (
+          <ToggleRow
+            icon={ScreenShareOff}
+            label={t('privacy.screenSecurity')}
+            hint={t(lockOn ? 'privacy.screenSecurityLocked' : 'privacy.screenSecurityHint')}
+            checked={screenSecurity || lockOn}
+            disabled={lockOn}
+            onChange={() => {
+              const next = !screenSecurity;
+              setScreenSecurityState(next);
+              void setScreenSecurity(next);
+            }}
+          />
         )}
         <NavRow
           icon={EyeOff}

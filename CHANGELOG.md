@@ -14,6 +14,26 @@ one of them drifts.
 
 ## [Unreleased]
 
+## [1.24.0] — 2026-12-08
+
+### Added
+
+- **Screen security, without an app lock.** Settings › Privacy has a switch
+  that blocks screenshots and screen recording and hides what is on screen in
+  the recent apps list. Until now that only came with setting a passphrase,
+  which is a much bigger ask than the protection needs. Android only; it stays
+  on whenever the app lock is on.
+
+### Privacy
+
+- **The server forgets two records nobody needs.** The note of when a
+  conversation last made your phone ring, which is what keeps a burst of
+  messages to one sound, is deleted after an hour, once it no longer changes
+  anything. Until now it stayed, one row for every pair of people who had ever
+  messaged, saying when they last did. The record that a report about someone
+  was filed is deleted after a year. Both are listed on the "What the server
+  knows" screen and in the privacy policy.
+
 ### Changed
 
 - **Nearside now needs Android 8.0 or iOS 16 or newer.** The app moved to the

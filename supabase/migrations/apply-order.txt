@@ -73,3 +73,4 @@
 0061_sealed_profiles.sql
 0062_write_integrity.sql
 0063_ownership_and_topics.sql
+0064_retention.sql

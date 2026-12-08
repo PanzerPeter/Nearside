@@ -733,7 +733,7 @@ export const zh: Catalog = {
     '每发出一条通知记一行，好让一条消息永远不会被通知两次。通知只说消息来自谁，不说内容，因为服务器压根没有内容可说。',
   'server.push_alerts.label': '通知声音的冷却',
   'server.push_alerts.note':
-    '某段对话上一次让你手机出声是什么时候，好让一连串消息汇成一次提醒，而不是六次。每一对人一行，每次覆盖。它是上面那些消息行早已记下的东西的一份粗略副本，也是你的手机从不需要告诉服务器你正开着哪个聊天的原因。',
+    '某段对话上一次让你手机出声是什么时候，好让一连串消息汇成一次提醒，而不是六次。每一对人一行，每次覆盖。它是上面那些消息行早已记下的东西的一份粗略副本，也是你的手机从不需要告诉服务器你正开着哪个聊天的原因。一小时后不再起任何作用，随即删除。',
   'server.room_message_reactions.label': '群组里的回应',
   'server.room_message_reactions.note':
     '和一对一聊天里的回应一样，用群组密钥封存：表情是加密的，谁在什么时候回应了什么则不是。',
@@ -745,7 +745,7 @@ export const zh: Catalog = {
     '每条被通知过的群组消息记一行，好让谁都不会收到同一条横幅两次。它记下通知发出去了，从不记消息里写了什么。',
   'server.room_push_alerts.label': '群组通知的冷却',
   'server.room_push_alerts.note':
-    '某个群上一次让你手机出声是什么时候，好让热闹的群汇成一次提醒，而不是二十次。每人每群一行，每次覆盖。',
+    '某个群上一次让你手机出声是什么时候，好让热闹的群汇成一次提醒，而不是二十次。每人每群一行，每次覆盖。一小时后不再起任何作用，随即删除。',
   'server.push_config.label': '服务器配置',
   'server.push_config.note': '通知用的服务器管道。里面没有关于你的任何东西。',
   'serverView.intro':
@@ -915,6 +915,9 @@ export const zh: Catalog = {
   'privacy.lockImmediate': '一离开应用',
   'privacy.lockOneMinute': '1 分钟',
   'privacy.lockFiveMinutes': '5 分钟',
+  'privacy.screenSecurity': '屏幕安全',
+  'privacy.screenSecurityHint': '禁止截屏和录屏，并在最近任务中隐藏 Nearside 的内容',
+  'privacy.screenSecurityLocked': '应用锁开启时始终开启',
   'privacy.hiddenRequests': '已隐藏和已屏蔽',
   'privacy.hiddenRequestsHint': '你屏蔽的人，以及这台设备不显示其请求的人',
   'privacy.lockNote':
@@ -1190,7 +1193,7 @@ export const zh: Catalog = {
   'server.blocks.label': '屏蔽',
   'server.blocks.note': '谁在何时屏蔽了谁。屏蔽双方都能看到这一行——被屏蔽的人正是这样得知的。',
   'server.reports.label': '举报',
-  'server.reports.note': '谁在何时举报了谁。投诉内容以及举报人选择附上的消息会通过电子邮件发送给 Nearside 团队，从不存储在这里。你的账户无法读取此表。',
+  'server.reports.note': '谁在何时举报了谁。投诉内容以及举报人选择附上的消息会通过电子邮件发送给 Nearside 团队，从不存储在这里。你的账户无法读取此表。一年后删除。',
 
   'room.addPeople': '添加成员',
   'room.addTitle': '添加成员到{name}',

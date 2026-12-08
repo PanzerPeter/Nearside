@@ -36,6 +36,13 @@ export function isMobileNative(): boolean {
   return platform === 'android' || platform === 'ios';
 }
 
+/** The one shell with a window flag that blocks screenshots (`ScreenGuard`).
+ *  iOS has no equivalent, so a switch for it there would be a switch that does
+ *  nothing. */
+export function isAndroid(): boolean {
+  return Capacitor.getPlatform() === 'android';
+}
+
 /** The Electron desktop shell. Distinct from the browser build in the few
  *  places where desktop packaging matters, and identical to it everywhere
  *  plugins are concerned. */

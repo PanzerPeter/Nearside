@@ -733,7 +733,7 @@ export const hu: Catalog = {
     'Egy sor minden kiküldött értesítéshez, hogy egy üzenetről soha ne érkezzen kétszer értesítés. Az értesítés megmondja, kitől jött az üzenet, a tartalmáról semmit, mert a szervernek nincs is mit mondania.',
   'server.push_alerts.label': 'Értesítési hang türelmi ideje',
   'server.push_alerts.note':
-    'Mikor adott ki utoljára hangot a telefonod egy beszélgetés miatt, hogy egy üzenetáradat egyetlen jelzésként érkezzen, ne hatként. Egy sor minden emberpárhoz, minden alkalommal felülírva. Durvább másolata annak, amit a fenti üzenetsorok amúgy is rögzítenek, és ezért nem kell a telefonodnak soha elárulnia a szervernek, melyik beszélgetés van nyitva.',
+    'Mikor adott ki utoljára hangot a telefonod egy beszélgetés miatt, hogy egy üzenetáradat egyetlen jelzésként érkezzen, ne hatként. Egy sor minden emberpárhoz, minden alkalommal felülírva. Durvább másolata annak, amit a fenti üzenetsorok amúgy is rögzítenek, és ezért nem kell a telefonodnak soha elárulnia a szervernek, melyik beszélgetés van nyitva. Egy óra múlva törlődik, amikor már semmin sem változtat.',
   'server.room_message_reactions.label': 'Reakciók a csoportokban',
   'server.room_message_reactions.note':
     'Ugyanaz, mint a kettesben folytatott beszélgetések reakciói, a csoport kulcsával lepecsételve: az emoji titkosított, az nem, hogy ki mikor mire reagált.',
@@ -745,7 +745,7 @@ export const hu: Catalog = {
     'Egy sor minden csoportüzenethez, amiről értesítés ment ki, hogy senki ne kapja meg kétszer ugyanazt a szalagcímet. Azt rögzíti, hogy az értesítés kiment, azt soha, hogy mi volt az üzenetben.',
   'server.room_push_alerts.label': 'Csoportos értesítések türelmi ideje',
   'server.room_push_alerts.note':
-    'Mikor adott ki utoljára hangot a telefonod egy csoport miatt, hogy egy pörgős csoport egyetlen jelzésként érkezzen, ne húszként. Egy sor személyenként és csoportonként, minden alkalommal felülírva.',
+    'Mikor adott ki utoljára hangot a telefonod egy csoport miatt, hogy egy pörgős csoport egyetlen jelzésként érkezzen, ne húszként. Egy sor személyenként és csoportonként, minden alkalommal felülírva. Egy óra múlva törlődik, amikor már semmin sem változtat.',
   'server.push_config.label': 'Szerverbeállítások',
   'server.push_config.note': 'Az értesítések szervergépezete. Rólad semmit nem tárol.',
   'serverView.intro':
@@ -915,6 +915,9 @@ export const hu: Catalog = {
   'privacy.lockImmediate': 'Az alkalmazás elhagyása',
   'privacy.lockOneMinute': '1 perc',
   'privacy.lockFiveMinutes': '5 perc',
+  'privacy.screenSecurity': 'Képernyővédelem',
+  'privacy.screenSecurityHint': 'Letiltja a képernyőképeket és a képernyőfelvételt, és elrejti a Nearside tartalmát a legutóbbi alkalmazásokban',
+  'privacy.screenSecurityLocked': 'Mindig be van kapcsolva, amíg az alkalmazászár be van kapcsolva',
   'privacy.hiddenRequests': 'Rejtett és letiltott',
   'privacy.hiddenRequestsHint': 'Akiket letiltottál, és akiknek a kérését ez a készülék nem mutatja',
   'privacy.lockNote':
@@ -1190,7 +1193,7 @@ export const hu: Catalog = {
   'server.blocks.label': 'Letiltások',
   'server.blocks.note': 'Ki kit és mikor tiltott le. A sort mindkét érintett látja — így tudja meg a letiltott személy.',
   'server.reports.label': 'Jelentések',
-  'server.reports.note': 'Ki kit és mikor jelentett. A panaszt és a jelentő által csatolt üzeneteket e-mailben kapja meg a Nearside csapata, itt soha nem tároljuk őket. A fiókod nem olvashatja ezt a táblát.',
+  'server.reports.note': 'Ki kit és mikor jelentett. A panaszt és a jelentő által csatolt üzeneteket e-mailben kapja meg a Nearside csapata, itt soha nem tároljuk őket. A fiókod nem olvashatja ezt a táblát. Egy év után törlődik.',
 
   'room.addPeople': 'Személyek hozzáadása',
   'room.addTitle': 'Személyek hozzáadása: {name}',

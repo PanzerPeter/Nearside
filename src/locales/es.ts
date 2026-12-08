@@ -725,7 +725,7 @@ export const es: Catalog = {
     'Una fila por notificación enviada, para que un mensaje nunca se notifique dos veces. Una notificación dice de quién es el mensaje y nada de lo que dice, porque aquí no hay nada que el servidor pueda contar.',
   'server.push_alerts.label': 'Enfriamiento del sonido de notificación',
   'server.push_alerts.note':
-    'Cuándo hizo sonar tu teléfono por última vez una conversación, para que una ráfaga de mensajes llegue como un aviso y no como seis. Una fila por pareja de personas, sobrescrita cada vez. Es una copia más gruesa de lo que ya registran las filas de mensajes de arriba, y la razón por la que tu teléfono nunca tiene que decirle al servidor qué chat tienes abierto.',
+    'Cuándo hizo sonar tu teléfono por última vez una conversación, para que una ráfaga de mensajes llegue como un aviso y no como seis. Una fila por pareja de personas, sobrescrita cada vez. Es una copia más gruesa de lo que ya registran las filas de mensajes de arriba, y la razón por la que tu teléfono nunca tiene que decirle al servidor qué chat tienes abierto. Se borra al cabo de una hora, cuando ya no cambia nada.',
   'server.room_message_reactions.label': 'Reacciones en grupos',
   'server.room_message_reactions.note':
     'Igual que las reacciones en un chat de dos, selladas con la clave del grupo: el emoji va cifrado; quién reaccionó a qué y cuándo, no.',
@@ -737,7 +737,7 @@ export const es: Catalog = {
     'Una fila por cada mensaje de grupo ya notificado, para que nadie reciba dos veces el mismo aviso. Registra que se envió una notificación, nunca lo que decía el mensaje.',
   'server.room_push_alerts.label': 'Pausa de sonido en grupos',
   'server.room_push_alerts.note':
-    'Cuándo sonó tu teléfono por última vez por un grupo, para que un grupo activo llegue como un aviso y no como veinte. Una fila por persona y grupo, sobrescrita cada vez.',
+    'Cuándo sonó tu teléfono por última vez por un grupo, para que un grupo activo llegue como un aviso y no como veinte. Una fila por persona y grupo, sobrescrita cada vez. Se borra al cabo de una hora, cuando ya no cambia nada.',
   'server.push_config.label': 'Configuración del servidor',
   'server.push_config.note':
     'Fontanería del servidor para las notificaciones. No contiene nada sobre ti.',
@@ -914,6 +914,9 @@ export const es: Catalog = {
   'privacy.lockImmediate': 'Salir de la app',
   'privacy.lockOneMinute': '1 minuto',
   'privacy.lockFiveMinutes': '5 minutos',
+  'privacy.screenSecurity': 'Seguridad de pantalla',
+  'privacy.screenSecurityHint': 'Bloquea capturas y grabaciones de pantalla y oculta Nearside en las apps recientes',
+  'privacy.screenSecurityLocked': 'Siempre activada mientras el bloqueo de la app esté activado',
   'privacy.hiddenRequests': 'Ocultos y bloqueados',
   'privacy.hiddenRequestsHint': 'Personas que bloqueaste y personas cuyas solicitudes este dispositivo no muestra',
   'privacy.lockNote':
@@ -1194,7 +1197,7 @@ export const es: Catalog = {
   'server.blocks.label': 'Bloqueos',
   'server.blocks.note': 'Quién ha bloqueado a quién y cuándo. Las dos personas de un bloqueo pueden ver su fila: así se entera la persona bloqueada.',
   'server.reports.label': 'Denuncias',
-  'server.reports.note': 'Quién denunció a quién y cuándo. La queja y los mensajes que quien denuncia decida incluir se envían por correo al equipo de Nearside y nunca se guardan aquí. Tu cuenta no puede leer esta tabla.',
+  'server.reports.note': 'Quién denunció a quién y cuándo. La queja y los mensajes que quien denuncia decida incluir se envían por correo al equipo de Nearside y nunca se guardan aquí. Tu cuenta no puede leer esta tabla. Se borra al cabo de un año.',
 
   'room.addPeople': 'Añadir personas',
   'room.addTitle': 'Añadir personas a {name}',

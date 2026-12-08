@@ -750,7 +750,7 @@ export const en = {
     'One row per notification sent, so a message is never notified twice. A notification says who a message is from and nothing about what it says, because there is nothing here for the server to say.',
   'server.push_alerts.label': 'Notification sound cooldown',
   'server.push_alerts.note':
-    'When a conversation last made your phone make a sound, so a burst of messages arrives as one alert instead of six. One row per pair of people, overwritten each time. It is a coarser copy of what the message rows above already record, and the reason your phone never has to tell the server which chat you have open.',
+    'When a conversation last made your phone make a sound, so a burst of messages arrives as one alert instead of six. One row per pair of people, overwritten each time. It is a coarser copy of what the message rows above already record, and the reason your phone never has to tell the server which chat you have open. Deleted after an hour, when it no longer changes anything.',
   'server.room_message_reactions.label': 'Reactions in groups',
   'server.room_message_reactions.note':
     'The same as reactions in a one-to-one chat, sealed under the group’s key: the emoji is encrypted, who reacted to which message and when is not.',
@@ -762,7 +762,7 @@ export const en = {
     'One row per group message that has been notified, so nobody gets the same banner twice. It records that a notification went out, never what was in the message.',
   'server.room_push_alerts.label': 'Group notification cooldown',
   'server.room_push_alerts.note':
-    'When a group last made your phone make a sound, so a busy group arrives as one alert instead of twenty. One row per person per group, overwritten each time.',
+    'When a group last made your phone make a sound, so a busy group arrives as one alert instead of twenty. One row per person per group, overwritten each time. Deleted after an hour, when it no longer changes anything.',
   'server.push_config.label': 'Server configuration',
   'server.push_config.note': 'Server plumbing for notifications. It holds nothing about you.',
   'serverView.intro':
@@ -938,6 +938,9 @@ export const en = {
   'privacy.lockImmediate': 'Leaving the app',
   'privacy.lockOneMinute': '1 minute',
   'privacy.lockFiveMinutes': '5 minutes',
+  'privacy.screenSecurity': 'Screen security',
+  'privacy.screenSecurityHint': 'Block screenshots and screen recording, and hide Nearside’s contents in recent apps',
+  'privacy.screenSecurityLocked': 'Always on while the app lock is on',
   'privacy.hiddenRequests': 'Hidden and blocked',
   'privacy.hiddenRequestsHint': 'People you blocked, and people whose requests this device does not show',
   'privacy.lockNote':
@@ -1233,7 +1236,7 @@ export const en = {
   'server.blocks.label': 'Blocks',
   'server.blocks.note': 'Who has blocked whom, and when. Both people in a block can see its row — that is how the blocked person is told.',
   'server.reports.label': 'Reports',
-  'server.reports.note': 'Who reported whom, and when. The complaint and any messages the reporter chose to include are emailed to the Nearside team and never stored here. Your account cannot read this table.',
+  'server.reports.note': 'Who reported whom, and when. The complaint and any messages the reporter chose to include are emailed to the Nearside team and never stored here. Your account cannot read this table. Deleted after a year.',
 
   // Groups after they are made: adding people, renaming, and the lines
   // the thread draws for both.

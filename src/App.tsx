@@ -77,7 +77,7 @@ import { useMobileBackClose } from './hooks/useMobileBackClose';
 import { useAppLock } from './hooks/useAppLock';
 import { AppLockScreen } from './components/AppLockScreen';
 import { clearLock } from './lib/app-lock';
-import { setScreenGuard } from './lib/screen-guard';
+import { screenSecurityOn, setScreenGuard } from './lib/screen-guard';
 import { useConnection } from './lib/connection';
 import { BrandMark } from './components/BrandMark';
 import { useT } from './hooks/useT';
@@ -164,6 +164,13 @@ function App() {
     if (appLock.state === 'loading') return;
     void setScreenGuard(appLock.state !== 'off', 'app-lock');
   }, [appLock.state]);
+
+  // The standing switch in Settings › Privacy, which holds the same flag
+  // without asking for a passphrase. Device-wide, so it is read once and
+  // survives sign-out; `releaseAccount` lets go of the lock's hold only.
+  useEffect(() => {
+    void setScreenGuard(screenSecurityOn(), 'screen-security');
+  }, []);
 
   // Whether the last attempt came back with nothing. The settings tab waits on
   // `myProfile`, so a single failed fetch used to be terminal: the row was

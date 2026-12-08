@@ -731,7 +731,7 @@ export const pl: Catalog = {
     'Jeden wiersz na każde wysłane powiadomienie, żeby o żadnej wiadomości nie powiadomić dwa razy. Powiadomienie mówi, od kogo jest wiadomość, i nic o jej treści, bo serwer nie ma nic do powiedzenia.',
   'server.push_alerts.label': 'Odstęp między dźwiękami powiadomień',
   'server.push_alerts.note':
-    'Kiedy ostatnio rozmowa sprawiła, że telefon wydał dźwięk, żeby seria wiadomości przyszła jako jedno powiadomienie zamiast sześciu. Jeden wiersz na parę osób, nadpisywany za każdym razem. To zgrubna kopia tego, co wiersze wiadomości wyżej i tak zapisują, i powód, dla którego twój telefon nigdy nie musi mówić serwerowi, który czat masz otwarty.',
+    'Kiedy ostatnio rozmowa sprawiła, że telefon wydał dźwięk, żeby seria wiadomości przyszła jako jedno powiadomienie zamiast sześciu. Jeden wiersz na parę osób, nadpisywany za każdym razem. To zgrubna kopia tego, co wiersze wiadomości wyżej i tak zapisują, i powód, dla którego twój telefon nigdy nie musi mówić serwerowi, który czat masz otwarty. Usuwany po godzinie, gdy niczego już nie zmienia.',
   'server.room_message_reactions.label': 'Reakcje w grupach',
   'server.room_message_reactions.note':
     'To samo co reakcje w rozmowie we dwoje, zapieczętowane kluczem grupy: emoji jest szyfrowane, a to, kto i kiedy na co zareagował, nie.',
@@ -743,7 +743,7 @@ export const pl: Catalog = {
     'Jeden wiersz na każdą wiadomość grupową, o której powiadomiono, żeby nikt nie dostał tego samego banera dwa razy. Zapisuje, że powiadomienie poszło, nigdy to, co było w wiadomości.',
   'server.room_push_alerts.label': 'Odstęp między dźwiękami grupy',
   'server.room_push_alerts.note':
-    'Kiedy ostatnio grupa sprawiła, że telefon wydał dźwięk, żeby ruchliwa grupa przyszła jako jedno powiadomienie zamiast dwudziestu. Jeden wiersz na osobę i grupę, nadpisywany za każdym razem.',
+    'Kiedy ostatnio grupa sprawiła, że telefon wydał dźwięk, żeby ruchliwa grupa przyszła jako jedno powiadomienie zamiast dwudziestu. Jeden wiersz na osobę i grupę, nadpisywany za każdym razem. Usuwany po godzinie, gdy niczego już nie zmienia.',
   'server.push_config.label': 'Konfiguracja serwera',
   'server.push_config.note': 'Instalacja serwera na potrzeby powiadomień. Nie trzyma nic o tobie.',
   'serverView.intro':
@@ -913,6 +913,9 @@ export const pl: Catalog = {
   'privacy.lockImmediate': 'Wyjściu z aplikacji',
   'privacy.lockOneMinute': '1 minuta',
   'privacy.lockFiveMinutes': '5 minut',
+  'privacy.screenSecurity': 'Ochrona ekranu',
+  'privacy.screenSecurityHint': 'Blokuje zrzuty i nagrywanie ekranu oraz ukrywa zawartość Nearside w ostatnich aplikacjach',
+  'privacy.screenSecurityLocked': 'Zawsze włączona, gdy włączona jest blokada aplikacji',
   'privacy.hiddenRequests': 'Ukryte i zablokowane',
   'privacy.hiddenRequestsHint': 'Osoby, które zablokowałeś, i osoby, których próśb to urządzenie nie pokazuje',
   'privacy.lockNote':
@@ -1188,7 +1191,7 @@ export const pl: Catalog = {
   'server.blocks.label': 'Blokady',
   'server.blocks.note': 'Kto kogo i kiedy zablokował. Oboje zainteresowani widzą ten wiersz — tak zablokowana osoba się o tym dowiaduje.',
   'server.reports.label': 'Zgłoszenia',
-  'server.reports.note': 'Kto kogo i kiedy zgłosił. Skarga i wiadomości, które zgłaszający zdecyduje się dołączyć, trafiają e-mailem do zespołu Nearside i nigdy nie są tu przechowywane. Twoje konto nie może odczytać tej tabeli.',
+  'server.reports.note': 'Kto kogo i kiedy zgłosił. Skarga i wiadomości, które zgłaszający zdecyduje się dołączyć, trafiają e-mailem do zespołu Nearside i nigdy nie są tu przechowywane. Twoje konto nie może odczytać tej tabeli. Usuwane po roku.',
 
   'room.addPeople': 'Dodaj osoby',
   'room.addTitle': 'Dodaj osoby do: {name}',
